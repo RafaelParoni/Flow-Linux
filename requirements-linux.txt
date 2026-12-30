@@ -1,0 +1,9 @@
+# Dependências Python do Flow para Linux
+# Pacotes de sistema recomendados (Ubuntu/Debian/Linux Mint):
+#   sudo apt install python3-gi python3-gi-cairo gir1.2-gtk-3.0 gir1.2-webkit2-4.1 gir1.2-ayatanaappindicator3-0.1 libx11-6 libxtst6 x11-xserver-utils xclip wl-clipboard pulseaudio-utils
+# Permissão para /dev/input e /dev/uinput (X11 e Wayland):
+#   sudo usermod -aG input $USER
+pywebview>=5.0
+cryptography>=42.0
+evdev>=1.6
+Pillow>=10.0

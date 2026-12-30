@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flow — Logs</title>
+  <link rel="icon" type="image/x-icon" href="../../favicon.ico" />
+  <link rel="icon" type="image/png" href="../../Icon.png" />
+  <script src="./i18n.js"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root,
+    [data-theme="dark"] {
+      --bg-page: #111110;
+      --bg-surface: #181816;
+      --bg-surface-muted: #1c1c19;
+      --border-subtle: #282724;
+      --border-strong: #3d3c37;
+      --accent: #fc5a0f;
+      --accent-soft: rgba(252, 90, 15, 0.12);
+      --accent-border: rgba(252, 90, 15, 0.42);
+      --text-primary: #f3f2ee;
+      --text-secondary: #a19f97;
+      --text-muted: #76746d;
+      --danger: #e5484d;
+      --danger-soft: rgba(229, 72, 77, 0.14);
+      --danger-border: rgba(229, 72, 77, 0.42);
+      --font-sans: 'Plus Jakarta Sans', 'Segoe UI Variable', 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', 'Cascadia Code', 'Consolas', monospace;
+      --radius-xs: 2px;
+      --radius-sm: 4px;
+    }
+
+    [data-theme="light"] {
+      --bg-page: #f6f5f1;
+      --bg-surface: #ffffff;
+      --bg-surface-muted: #eceae3;
+      --border-subtle: #dedcd4;
+      --border-strong: #c4c1b8;
+      --accent: #fc5a0f;
+      --accent-soft: rgba(252, 90, 15, 0.08);
+      --accent-border: rgba(252, 90, 15, 0.35);
+      --text-primary: #161614;
+      --text-secondary: #595853;
+      --text-muted: #7c7a73;
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.35);
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .window-frame {
+      width: 100%;
+      height: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 14px 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      user-select: none;
+    }
+
+    .window-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .window-title::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 1px;
+      background: var(--accent);
+    }
+
+    .close-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: var(--radius-xs);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .close-btn:hover {
+      background: var(--danger-soft);
+      border-color: var(--danger-border);
+      color: var(--danger);
+    }
+
+    .log-box {
+      flex: 1;
+      min-height: 0;
+      background: var(--bg-page);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.55;
+      color: var(--text-secondary);
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: text;
+    }
+
+    .footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .log-path {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      height: 30px;
+      padding: 0 12px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface-muted);
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+  </style>
+</head>
+<body>
+  <div class="window-frame" role="dialog" aria-labelledby="logs-title">
+    <header class="topbar pywebview-drag-region">
+      <h1 id="logs-title" class="window-title" data-i18n="logs.title">Logs</h1>
+      <button type="button" class="close-btn" data-i18n-title="tip.close" title="Close" onclick="handleClose()">×</button>
+    </header>
+
+    <pre id="log-box" class="log-box"></pre>
+
+    <footer class="footer">
+      <span id="log-path" class="log-path"></span>
+      <div class="actions">
+        <button type="button" class="btn" onclick="copyLogs()" data-i18n="logs.copy">Copy</button>
+        <button type="button" class="btn" onclick="clearLogs()" data-i18n="logs.clear">Clear</button>
+        <button type="button" class="btn" onclick="handleClose()" data-i18n="srv.close">Close</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    let lastCount = -1;
+
+    function api() {
+      return window.pywebview && window.pywebview.api ? window.pywebview.api : null;
+    }
+
+    function t(key) {
+      return window.FlowI18n ? window.FlowI18n.t(key) : key;
+    }
+
+    async function refreshLogs(force = false) {
+      if (!api() || !api().get_logs) return;
+      try {
+        const data = await api().get_logs();
+        const lines = (data && data.lines) || [];
+        if (data && data.path) {
+          document.getElementById('log-path').textContent = data.path;
+        }
+        if (force || lines.length !== lastCount) {
+          const box = document.getElementById('log-box');
+          const nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
+          box.textContent = lines.length ? lines.join('\n') : t('logs.empty');
+          if (nearBottom || lastCount === -1) {
+            box.scrollTop = box.scrollHeight;
+          }
+          lastCount = lines.length;
+        }
+      } catch (_) {}
+    }
+
+    async function clearLogs() {
+      if (api() && api().clear_logs) {
+        await api().clear_logs();
+        lastCount = -1;
+        refreshLogs(true);
+      }
+    }
+
+    async function copyLogs() {
+      const txt = document.getElementById('log-box').textContent || '';
+      try {
+        await navigator.clipboard.writeText(txt);
+      } catch (_) {}
+    }
+
+    function handleClose() {
+      if (api() && api().close_logs_window) api().close_logs_window();
+    }
+
+    function syncTheme() {
+      let saved = 'dark';
+      try { saved = localStorage.getItem('flow-theme') || 'dark'; } catch (_) {}
+      document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark');
+    }
+
+    syncTheme();
+    if (window.FlowI18n) window.FlowI18n.init();
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'flow-theme') syncTheme();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') handleClose();
+    });
+
+    window.addEventListener('pywebviewready', async () => {
+      if (api() && api().get_config) {
+        const cfg = await api().get_config();
+        if (cfg && cfg.language && window.FlowI18n) {
+          window.FlowI18n.setLanguage(cfg.language, true);
+        }
+      }
+      refreshLogs(true);
+      setInterval(() => refreshLogs(false), 1000);
+    });
+  </script>
+</body>
+</html>
