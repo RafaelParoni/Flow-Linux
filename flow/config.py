@@ -170,22 +170,29 @@ def _apply_linux_autostart(enabled: bool) -> bool:
     try:
         if enabled:
             autostart_dir.mkdir(parents=True, exist_ok=True)
-            if getattr(sys, "frozen", False):
+            launcher = Path("/usr/bin/flow")
+            main_script = (Path(__file__).resolve().parent.parent / "main.py").resolve()
+            if launcher.exists() and str(main_script).startswith("/opt/flow"):
+                exec_cmd = "/usr/bin/flow --autostart"
+                icon_val = "flow"
+            elif getattr(sys, "frozen", False):
                 exec_cmd = f'"{Path(sys.executable).resolve()}" --autostart'
-                icon_path = Path(sys.executable).resolve().parent / "Icon.png"
+                icon_val = str(Path(sys.executable).resolve().parent / "Icon.png")
             else:
-                main_script = (Path(__file__).resolve().parent.parent / "main.py").resolve()
                 exec_cmd = f'"{Path(sys.executable).resolve()}" "{main_script}" --autostart'
-                icon_path = main_script.parent / "Icon.png"
+                icon_val = str(main_script.parent / "Icon.png")
             content = (
                 "[Desktop Entry]\n"
                 "Type=Application\n"
                 "Name=Flow\n"
                 "Comment=Flow — Multi-PC KVM, Audio & Clipboard\n"
                 f"Exec={exec_cmd}\n"
-                f"Icon={icon_path}\n"
+                f"Icon={icon_val}\n"
                 "Terminal=false\n"
+                "StartupNotify=false\n"
+                "Hidden=false\n"
                 "X-GNOME-Autostart-enabled=true\n"
+                "X-GNOME-Autostart-Delay=3\n"
             )
             desktop_file.write_text(content, encoding="utf-8")
         else:
